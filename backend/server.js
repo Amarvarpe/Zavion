@@ -40,6 +40,9 @@ app.use(cors({
   },
   credentials: false,
 }));
+
+app.use(express.json({ limit: "1mb" }));
+
 // Basic brute-force protection on the login route.
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
