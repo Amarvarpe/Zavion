@@ -1,0 +1,608 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
+@import url('https://fonts.googleapis.com/css2?family=Michroma&display=swap');
+@import "tailwindcss";
+
+/* =========================================================
+   ZAVION DESIGN SYSTEM
+   Single source of truth — dark, gold + purple premium theme
+========================================================= */
+
+:root,
+:root[data-theme="dark"] {
+  /* Core */
+  --z-black: #050409;
+  --z-obsidian: #08070c;
+  --z-surface: #0e0a15;
+  --z-surface-2: #110d18;
+
+  /* Purple */
+  --z-purple-dark: #1a0b2e;
+  --z-purple: #32105a;
+  --z-violet: #6d3fa8;
+  --z-violet-light: #a855f7;
+
+  /* Gold */
+  --z-gold: #c89b3c;
+  --z-gold-2: #d9a441;
+  --z-champagne: #e6c77a;
+  --z-light-gold: #f2dfa8;
+
+  /* Text */
+  --z-white: #faf8f3;
+  --z-muted: #a9a3b0;
+  --z-muted-2: rgba(255, 255, 255, 0.5);
+
+  /* Borders */
+  --z-border: rgba(255, 255, 255, 0.1);
+  --z-border-gold: rgba(200, 155, 60, 0.3);
+  --z-border-violet: rgba(140, 66, 199, 0.25);
+
+  /* Surface helpers used by utility classes below */
+  --z-card-bg-1: #26103f;
+  --z-card-bg-2: #100817;
+  --z-input-bg: rgba(255, 255, 255, 0.03);
+  --z-input-bg-focus: rgba(255, 255, 255, 0.05);
+  --z-header-bg: rgba(10, 7, 16, 0.95);
+  --z-body-bg: var(--z-obsidian);
+  --z-body-text: var(--z-white);
+
+  font-family: "DM Sans", sans-serif;
+  color: var(--z-white);
+  background: var(--z-obsidian);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* =========================================================
+   THEME: LIGHT
+   Soft, paper-toned surfaces with the same gold + purple accents
+========================================================= */
+:root[data-theme="light"] {
+  --z-black: #f4f1ea;
+  --z-obsidian: #f7f4ee;
+  --z-surface: #ffffff;
+  --z-surface-2: #f1ece1;
+
+  --z-purple-dark: #efe6fb;
+  --z-purple: #e4d4f7;
+  --z-violet: #6d3fa8;
+  --z-violet-light: #8b3fd6;
+
+  --z-gold: #a9761f;
+  --z-gold-2: #b5822a;
+  --z-champagne: #8a6420;
+  --z-light-gold: #7a5417;
+
+  --z-white: #221a13;
+  --z-muted: #5c5347;
+  --z-muted-2: rgba(34, 26, 19, 0.6);
+
+  --z-border: rgba(34, 26, 19, 0.12);
+  --z-border-gold: rgba(169, 118, 31, 0.35);
+  --z-border-violet: rgba(109, 63, 168, 0.22);
+
+  --z-card-bg-1: #ffffff;
+  --z-card-bg-2: #f4eee0;
+  --z-input-bg: rgba(34, 26, 19, 0.04);
+  --z-input-bg-focus: rgba(34, 26, 19, 0.07);
+  --z-header-bg: rgba(255, 255, 255, 0.9);
+  --z-body-bg: var(--z-obsidian);
+  --z-body-text: var(--z-white);
+
+  /* Tailwind's built-in "white" token drives the huge majority of the
+     UI's text/border/bg colors (text-white, text-white/70, border-white/10,
+     bg-white/5, etc). Retheming it retextures the whole component tree
+     without having to touch every component. */
+  --color-white: #221a13;
+  /* --color-black intentionally left as pure black: it's used for
+     translucent overlays on top of photos (captions, chips) which need
+     to stay dark for legibility in every theme. */
+
+  color: var(--z-white);
+  background: var(--z-obsidian);
+}
+
+/* =========================================================
+   THEME: BRIGHT
+   High-contrast, vivid daylight theme — extra punchy accents
+========================================================= */
+:root[data-theme="bright"] {
+  --z-black: #ffffff;
+  --z-obsidian: #ffffff;
+  --z-surface: #ffffff;
+  --z-surface-2: #f5f6ff;
+
+  --z-purple-dark: #efe9ff;
+  --z-purple: #d9c4ff;
+  --z-violet: #7c2dff;
+  --z-violet-light: #9a3dff;
+
+  --z-gold: #b8790a;
+  --z-gold-2: #d99a2b;
+  --z-champagne: #a06a10;
+  --z-light-gold: #8a5a0c;
+
+  --z-white: #0c0a12;
+  --z-muted: #4a465a;
+  --z-muted-2: rgba(12, 10, 18, 0.6);
+
+  --z-border: rgba(12, 10, 18, 0.14);
+  --z-border-gold: rgba(184, 121, 10, 0.4);
+  --z-border-violet: rgba(124, 45, 255, 0.3);
+
+  --z-card-bg-1: #ffffff;
+  --z-card-bg-2: #f2f0ff;
+  --z-input-bg: rgba(12, 10, 18, 0.045);
+  --z-input-bg-focus: rgba(12, 10, 18, 0.08);
+  --z-header-bg: rgba(255, 255, 255, 0.96);
+  --z-body-bg: var(--z-obsidian);
+  --z-body-text: var(--z-white);
+
+  --color-white: #0c0a12;
+
+  color: var(--z-white);
+  background: var(--z-obsidian);
+}
+
+:root {
+  transition: color 0.25s ease;
+}
+
+/* =========================================================
+   THEME OVERRIDES FOR HARD-CODED SURFACE COLORS
+   Most of the UI is themed automatically because it uses the
+   Tailwind "white" token (see --color-white above). A handful of
+   sections use literal hex backgrounds for full-bleed page/panel
+   surfaces — remap just those to the active theme's surface tokens.
+========================================================= */
+:root:is([data-theme="light"], [data-theme="bright"]) {
+
+  & .bg-\[\#05030A\],
+  & .bg-\[\#050409\],
+  & .bg-\[\#08070A\],
+  & .bg-\[\#08070C\],
+  & .bg-\[\#0A0710\],
+  & .bg-\[\#0B0910\] {
+    background-color: var(--z-obsidian);
+  }
+
+  & .bg-\[\#08070C\]\/90 {
+    background-color: color-mix(in oklab, var(--z-obsidian) 90%, transparent);
+  }
+
+  & .bg-\[\#0A0710\]\/95 {
+    background-color: color-mix(in oklab, var(--z-obsidian) 95%, transparent);
+  }
+
+  & .bg-\[\#0E0A15\],
+  & .bg-\[\#110D18\] {
+    background-color: var(--z-surface);
+  }
+
+  & .bg-\[\#0E0A15\]\/95 {
+    background-color: color-mix(in oklab, var(--z-surface) 95%, transparent);
+  }
+
+  & .bg-\[\#110D18\]\/85 {
+    background-color: color-mix(in oklab, var(--z-surface) 85%, transparent);
+  }
+
+  & .text-\[\#FAF8F3\] {
+    color: var(--z-white);
+  }
+
+  & .border-white\/10 {
+    border-color: color-mix(in oklab, var(--z-white) 12%, transparent);
+  }
+}
+
+/* =========================================================
+   GLOBAL RESET
+========================================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--z-obsidian);
+  color: var(--z-white);
+  font-family: "DM Sans", ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+/* =========================================================
+   CONTAINERS
+========================================================= */
+
+.zavion-container,
+.zavion-footer-container {
+  width: min(100% - 48px, 1400px);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* =========================================================
+   SECTION HEADER
+========================================================= */
+
+.zavion-section-header {
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+.zavion-section-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.zavion-section-label::before,
+.zavion-section-label::after {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--z-gold));
+}
+
+.zavion-section-label::after {
+  background: linear-gradient(90deg, var(--z-gold), transparent);
+}
+
+.zavion-section-title {
+  margin-top: 18px;
+  font-family: "Manrope", sans-serif;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+  font-weight: 600;
+  color: var(--z-white);
+}
+
+.zavion-section-description {
+  max-width: 650px;
+  margin: 26px auto 0;
+  color: var(--z-muted);
+  font-size: 1.05rem;
+  line-height: 1.8;
+}
+
+/* =========================================================
+   TEXT / SURFACE HELPERS
+========================================================= */
+
+.zavion-gold-text {
+  background: linear-gradient(100deg, #b78327, #f2dfa8, #c89b3c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.zavion-violet-text {
+  color: var(--z-violet-light);
+}
+
+.zavion-gold-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 22px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #b78327, #e6c77a);
+  color: #0b0910;
+  font-weight: 600;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.zavion-gold-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(200, 155, 60, 0.25);
+}
+
+.zavion-outline-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(140, 66, 199, 0.5);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--z-white);
+  font-weight: 500;
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+
+.zavion-outline-button:hover {
+  border-color: var(--z-gold);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.zavion-card {
+  background: linear-gradient(145deg, var(--z-card-bg-1), var(--z-card-bg-2));
+  border: 1px solid rgba(230, 199, 122, 0.15);
+  border-radius: 22px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  transition: transform 0.35s ease, border-color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+.zavion-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(230, 199, 122, 0.4);
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.5);
+}
+
+.zavion-glass {
+  background: rgba(18, 13, 25, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.zavion-gold-glow {
+  box-shadow: 0 0 0 1px rgba(200, 155, 60, 0.08),
+    0 0 50px rgba(200, 155, 60, 0.08);
+}
+
+.zavion-purple-glow {
+  box-shadow: 0 0 60px rgba(109, 63, 168, 0.15);
+}
+
+.zavion-divider {
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(200, 155, 60, 0.6),
+    transparent
+  );
+}
+
+.zavion-dark-section {
+  background: radial-gradient(
+      circle at 20% 20%,
+      rgba(109, 63, 168, 0.15),
+      transparent 35%
+    ),
+    radial-gradient(circle at 80% 70%, rgba(200, 155, 60, 0.08), transparent 30%),
+    var(--z-obsidian);
+  color: var(--z-white);
+}
+
+.zavion-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(200, 155, 60, 0.12);
+  border: 1px solid rgba(200, 155, 60, 0.3);
+  color: var(--z-light-gold);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.zavion-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--z-gold);
+  box-shadow: 0 0 8px rgba(200, 155, 60, 0.7);
+}
+
+/* =========================================================
+   SPACES FILTER BAR (used on /spaces)
+========================================================= */
+
+.zavion-filter-wrapper {
+  margin-top: 40px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.zavion-filter {
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--z-muted-2);
+  background: var(--z-input-bg);
+  border: 1px solid var(--z-border);
+  transition: all 0.25s ease;
+}
+
+.zavion-filter:hover {
+  border-color: rgba(200, 155, 60, 0.4);
+  color: var(--z-white);
+}
+
+.zavion-filter.active {
+  background: linear-gradient(135deg, #b78327, #e6c77a);
+  color: #0b0910;
+  border-color: transparent;
+  font-weight: 600;
+}
+
+.zavion-spaces-grid {
+  margin-top: 56px;
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 24px;
+}
+
+@media (min-width: 640px) {
+  .zavion-spaces-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .zavion-spaces-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.zavion-space-card {
+  height: 100%;
+}
+
+/* =========================================================
+   FORM ELEMENTS (Enquiry / Contact)
+========================================================= */
+
+.zavion-input {
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid var(--z-border);
+  background: var(--z-input-bg);
+  color: var(--z-white);
+  padding: 15px 18px;
+  font-size: 14px;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.zavion-input::placeholder {
+  color: var(--z-muted-2);
+}
+
+.zavion-input:focus {
+  outline: none;
+  border-color: var(--z-gold);
+  background: var(--z-input-bg-focus);
+}
+
+select.zavion-input option {
+  background: var(--z-surface-2);
+  color: var(--z-white);
+}
+
+/* =========================================================
+   SCROLLBAR
+========================================================= */
+
+::-webkit-scrollbar {
+  width: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--z-black);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--z-purple), var(--z-gold));
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--z-champagne);
+}
+
+/* =========================================================
+   SELECTION
+========================================================= */
+
+::selection {
+  background: var(--z-purple);
+  color: var(--z-light-gold);
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 768px) {
+  .zavion-container,
+  .zavion-footer-container {
+    width: min(100% - 32px, 1400px);
+  }
+
+  .zavion-section-title {
+    font-size: clamp(2.5rem, 12vw, 4rem);
+  }
+}
+.zavion-wordmark {
+  font-family: "Michroma", sans-serif;
+  letter-spacing: 0.30em;
+  font-weight: 400;
+
+  background: linear-gradient(
+    90deg,
+    #FACC15 0%,
+    #F9A8D4 48%,
+    #A855F7 100%
+  );
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  filter:
+    drop-shadow(0 0 8px rgba(250, 204, 21, 0.15))
+    drop-shadow(0 0 14px rgba(168, 85, 247, 0.12));
+}
+
+
+/* =========================================================
+   ZAVION GEOMETRIC WORDMARK
+========================================================= */
+
+.zavion-wordmark {
+  font-family: "Michroma", sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.30em;
+
+  background: linear-gradient(
+    90deg,
+    #FACC15 0%,
+    #F9A8D4 50%,
+    #A855F7 100%
+  );
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  filter:
+    drop-shadow(0 0 8px rgba(250, 204, 21, 0.14))
+    drop-shadow(0 0 14px rgba(168, 85, 247, 0.14));
+}
