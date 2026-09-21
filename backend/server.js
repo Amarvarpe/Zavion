@@ -28,7 +28,7 @@ const PORT = process.env.PORT || 5000;
 app.set("trust proxy", 1);
 
 const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
-  .split(",").map((origin) => origin.trim()).filter(Boolean);
+  .split(/[;,]/).map((origin) => origin.trim()).filter(Boolean);
 
 app.use(helmet());
 app.use(compression());
@@ -40,8 +40,6 @@ app.use(cors({
   },
   credentials: false,
 }));
-app.use(express.json({ limit: "1mb" }));
-
 // Basic brute-force protection on the login route.
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
