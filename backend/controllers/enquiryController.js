@@ -1,35 +1,235 @@
 import Enquiry from "../models/Enquiry.js";
-import { isValidPhone, normalizePhone, PHONE_ERROR_MESSAGE } from "../utils/validators.js";
+import {
+  isValidPhone,
+  normalizePhone,
+  PHONE_ERROR_MESSAGE,
+} from "../utils/validators.js";
+import { sendEnquiryAcknowledgement } from "../services/emailService.js";
+
+
+// =====================================================
+// GENERATE CUSTOMER-FRIENDLY ENQUIRY REFERENCE
+// Example: ZAV-20260922-001
+// =====================================================
+
+function generateEnquiryReference(sequence) {
+  const now = new Date();
+
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+
+  return `ZAV-${year}${month}${day}-${String(sequence).padStart(3, "0")}`;
+}
+
+
+// =====================================================
+// GET NEXT DAILY ENQUIRY NUMBER
+// =====================================================
+
+async function getNextEnquirySequence() {
+  const today = new Date();
+
+  const startOfDay = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate()
+  );
+
+  const endOfDay = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate() + 1
+  );
+
+  const count = await Enquiry.countDocuments({
+    createdAt: {
+      $gte: startOfDay,
+      $lt: endOfDay,
+    },
+  });
+
+  return count + 1;
+}
+
+
+// =====================================================
+// CREATE ENQUIRY
+// =====================================================
 
 export async function createEnquiry(req, res) {
-  const payload = { ...req.body };
+  try {
+    const payload = { ...req.body };
 
-  if (!payload.phone || !isValidPhone(payload.phone)) {
-    return res.status(400).json({ message: PHONE_ERROR_MESSAGE });
+
+    // ---------------------------------------------------
+    // Validate phone
+    // ---------------------------------------------------
+
+    if (!payload.phone || !isValidPhone(payload.phone)) {
+      return res.status(400).json({
+        message: PHONE_ERROR_MESSAGE,
+      });
+    }
+
+
+    // ---------------------------------------------------
+    // Normalize phone
+    // ---------------------------------------------------
+
+    payload.phone = normalizePhone(payload.phone);
+
+
+    // ---------------------------------------------------
+    // Generate enquiry reference
+    // ---------------------------------------------------
+
+    const sequence = await getNextEnquirySequence();
+
+    payload.enquiryReference =
+      generateEnquiryReference(sequence);
+
+
+    // ---------------------------------------------------
+    // Save enquiry FIRST
+    // ---------------------------------------------------
+
+    const enquiry = await Enquiry.create(payload);
+
+
+    // ---------------------------------------------------
+    // Send acknowledgement email
+    //
+    // The enquiry is already saved at this point.
+    // Therefore, if the email fails, the enquiry itself
+    // will not be lost.
+    // ---------------------------------------------------
+
+    const emailResult =
+      await sendEnquiryAcknowledgement(enquiry);
+
+
+    // ---------------------------------------------------
+    // Return success response
+    // ---------------------------------------------------
+
+    res.status(201).json({
+      message: "Enquiry received successfully.",
+
+      enquiry,
+
+      emailSent: emailResult.sent,
+    });
+
+  } catch (error) {
+
+    console.error(
+      "Create enquiry error:",
+      error
+    );
+
+    res.status(500).json({
+      message: "Unable to submit enquiry right now.",
+    });
   }
-  payload.phone = normalizePhone(payload.phone);
-
-  const enquiry = await Enquiry.create(payload);
-  res.status(201).json({ enquiry });
 }
+
+
+// =====================================================
+// LIST ENQUIRIES
+// =====================================================
 
 export async function listEnquiries(req, res) {
   const filter = {};
-  if (req.query.status && req.query.status !== "all") filter.status = req.query.status;
-  if (req.query.enquirerType && req.query.enquirerType !== "all") filter.enquirerType = req.query.enquirerType;
-  const enquiries = await Enquiry.find(filter).sort({ createdAt: -1 });
-  res.json({ enquiries });
+
+
+  // Filter by status
+
+  if (
+    req.query.status &&
+    req.query.status !== "all"
+  ) {
+    filter.status = req.query.status;
+  }
+
+
+  // Filter by enquirer type
+
+  if (
+    req.query.enquirerType &&
+    req.query.enquirerType !== "all"
+  ) {
+    filter.enquirerType =
+      req.query.enquirerType;
+  }
+
+
+  const enquiries = await Enquiry.find(filter)
+    .sort({
+      createdAt: -1,
+    });
+
+
+  res.json({
+    enquiries,
+  });
 }
 
+
+// =====================================================
+// UPDATE ENQUIRY
+// =====================================================
+
 export async function updateEnquiry(req, res) {
-  const payload = { ...req.body };
+  const payload = {
+    ...req.body,
+  };
+
+
+  // ---------------------------------------------------
+  // Validate and normalize phone if it is being updated
+  // ---------------------------------------------------
+
   if (payload.phone) {
+
     if (!isValidPhone(payload.phone)) {
-      return res.status(400).json({ message: PHONE_ERROR_MESSAGE });
+      return res.status(400).json({
+        message: PHONE_ERROR_MESSAGE,
+      });
     }
-    payload.phone = normalizePhone(payload.phone);
+
+    payload.phone =
+      normalizePhone(payload.phone);
   }
-  const enquiry = await Enquiry.findByIdAndUpdate(req.params.id, payload, { new: true, runValidators: true });
-  if (!enquiry) return res.status(404).json({ message: "Enquiry not found." });
-  res.json({ enquiry });
+
+
+  // ---------------------------------------------------
+  // Update enquiry
+  // ---------------------------------------------------
+
+  const enquiry =
+    await Enquiry.findByIdAndUpdate(
+      req.params.id,
+      payload,
+      {
+        new: true,
+        runValidators: true,
+      }
+    );
+
+
+  // ---------------------------------------------------
+  // Check whether enquiry exists
+  // ---------------------------------------------------
+
+  if (!enquiry) {
+    return res.status(404).json({
+      message: "Enquiry not found.",
+    });
+  }
+
+
+  res.json({
+    enquiry,
+  });
 }
