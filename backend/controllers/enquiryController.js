@@ -61,7 +61,6 @@ export async function createEnquiry(req, res) {
   try {
     const payload = { ...req.body };
 
-
     // ---------------------------------------------------
     // Validate phone
     // ---------------------------------------------------
@@ -72,13 +71,11 @@ export async function createEnquiry(req, res) {
       });
     }
 
-
     // ---------------------------------------------------
     // Normalize phone
     // ---------------------------------------------------
 
     payload.phone = normalizePhone(payload.phone);
-
 
     // ---------------------------------------------------
     // Generate enquiry reference
@@ -89,46 +86,61 @@ export async function createEnquiry(req, res) {
     payload.enquiryReference =
       generateEnquiryReference(sequence);
 
-
     // ---------------------------------------------------
     // Save enquiry FIRST
     // ---------------------------------------------------
 
     const enquiry = await Enquiry.create(payload);
 
-
     // ---------------------------------------------------
-    // Send acknowledgement email
+    // Send acknowledgement email in the background
     //
-    // The enquiry is already saved at this point.
-    // Therefore, if the email fails, the enquiry itself
-    // will not be lost.
+    // IMPORTANT:
+    // We intentionally DO NOT await this.
+    // The customer should not have to wait for the
+    // email server before receiving the website response.
     // ---------------------------------------------------
 
-    const emailResult =
-      await sendEnquiryAcknowledgement(enquiry);
-
+    sendEnquiryAcknowledgement(enquiry)
+      .then((emailResult) => {
+        if (emailResult.sent) {
+          console.log(
+            `Enquiry acknowledgement email sent successfully.` +
+              ` Reference: ${enquiry.enquiryReference}`
+          );
+        } else {
+          console.warn(
+            `Enquiry acknowledgement email was not sent.` +
+              ` Reference: ${enquiry.enquiryReference}` +
+              ` Reason: ${emailResult.reason}`
+          );
+        }
+      })
+      .catch((error) => {
+        console.error(
+          `Background enquiry email failed.` +
+            ` Reference: ${enquiry.enquiryReference}`,
+          error
+        );
+      });
 
     // ---------------------------------------------------
-    // Return success response
+    // Return response IMMEDIATELY
     // ---------------------------------------------------
 
-    res.status(201).json({
+    return res.status(201).json({
       message: "Enquiry received successfully.",
-
       enquiry,
-
-      emailSent: emailResult.sent,
+      emailSent: false,
     });
 
   } catch (error) {
-
     console.error(
       "Create enquiry error:",
       error
     );
 
-    res.status(500).json({
+    return res.status(500).json({
       message: "Unable to submit enquiry right now.",
     });
   }
