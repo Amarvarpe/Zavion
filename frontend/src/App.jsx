@@ -52,7 +52,7 @@ function AppRoutes() {
       </Route>
     </Routes>
     {!isAdmin && <Footer/>}
-    {!isAdmin && <Chatbot />}
+    {/*{!isAdmin && <Chatbot />}*/}
   </div>;
 }
 
