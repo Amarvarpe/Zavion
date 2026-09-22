@@ -27,6 +27,12 @@ const transporter =
         port: smtpPort,
         secure: smtpPort === 465,
 
+        // Force IPv4.
+        // Render may resolve smtp.gmail.com to IPv6,
+        // while the current instance may not have
+        // a working outbound IPv6 route.
+        family: 4,
+
         auth: {
           user: smtpUser,
           pass: smtpPassword,
@@ -184,7 +190,6 @@ Team Zavion
           box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
         "
       >
-
 
         <!-- ========================================= -->
         <!-- HEADER -->
@@ -489,15 +494,10 @@ Team Zavion
   try {
     const info = await transporter.sendMail({
       from: emailFrom,
-
       to: enquiry.email,
-
       replyTo: emailReplyTo,
-
       subject,
-
       text,
-
       html,
     });
 
