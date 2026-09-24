@@ -1,4 +1,4 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect} from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -30,6 +30,32 @@ function AdminFallback() {
 function AppRoutes() {
   const location = useLocation();
   const isAdmin = location.pathname.startsWith("/admin");
+
+  useEffect(() => {
+    const existingCanonical = document.querySelector(
+      'link[rel="canonical"]'
+    );
+
+    // Admin pages should not have a public canonical URL.
+    if (isAdmin) {
+      if (existingCanonical) {
+        existingCanonical.remove();
+      }
+      return;
+    }
+
+    const canonicalUrl = `https://zavion.in${location.pathname}`;
+
+    const canonical =
+      existingCanonical || document.createElement("link");
+
+    canonical.setAttribute("rel", "canonical");
+    canonical.setAttribute("href", canonicalUrl);
+
+    if (!existingCanonical) {
+      document.head.appendChild(canonical);
+    }
+  }, [location.pathname, isAdmin]);
 
   return <div className="min-h-screen bg-[#08070C] text-[#FAF8F3]">
     {!isAdmin && <Navbar />}
