@@ -1,13 +1,10 @@
-import nodemailer from "nodemailer";
+import { Resend } from "resend";
 
 // =====================================================
-// SMTP CONFIGURATION
+// RESEND CONFIGURATION
 // =====================================================
 
-const smtpHost = process.env.SMTP_HOST || "smtp.gmail.com";
-const smtpPort = Number(process.env.SMTP_PORT || 587);
-const smtpUser = process.env.SMTP_USER;
-const smtpPassword = process.env.SMTP_PASSWORD;
+const resendApiKey = process.env.RESEND_API_KEY;
 
 const emailFrom =
   process.env.EMAIL_FROM || "Zavion <info@zavion.in>";
@@ -15,30 +12,10 @@ const emailFrom =
 const emailReplyTo =
   process.env.EMAIL_REPLY_TO || "info@zavion.in";
 
-
-// =====================================================
-// CREATE SMTP TRANSPORTER
-// =====================================================
-
-const transporter =
-  smtpUser && smtpPassword
-    ? nodemailer.createTransport({
-        host: smtpHost,
-        port: smtpPort,
-        secure: smtpPort === 465,
-
-        // Force IPv4.
-        // Render may resolve smtp.gmail.com to IPv6,
-        // while the current instance may not have
-        // a working outbound IPv6 route.
-        family: 4,
-
-        auth: {
-          user: smtpUser,
-          pass: smtpPassword,
-        },
-      })
-    : null;
+// Create Resend client only when API key is configured.
+const resend = resendApiKey
+  ? new Resend(resendApiKey)
+  : null;
 
 
 // =====================================================
@@ -47,12 +24,13 @@ const transporter =
 
 export async function sendEnquiryAcknowledgement(enquiry) {
   // ---------------------------------------------------
-  // Check whether email credentials are configured
+  // Check whether Resend is configured
   // ---------------------------------------------------
 
-  if (!transporter) {
+  if (!resend) {
     console.warn(
       "Email service is not configured. " +
+        "Missing RESEND_API_KEY. " +
         "Skipping enquiry acknowledgement email."
     );
 
@@ -488,13 +466,13 @@ Team Zavion
 
 
   // ===================================================
-  // SEND EMAIL
+  // SEND EMAIL THROUGH RESEND API
   // ===================================================
 
   try {
-    const info = await transporter.sendMail({
+    const { data, error } = await resend.emails.send({
       from: emailFrom,
-      to: enquiry.email,
+      to: [enquiry.email],
       replyTo: emailReplyTo,
       subject,
       text,
@@ -502,16 +480,38 @@ Team Zavion
     });
 
 
+    // ---------------------------------------------------
+    // Resend returned an API error
+    // ---------------------------------------------------
+
+    if (error) {
+      console.error(
+        `Failed to send enquiry acknowledgement email.` +
+          ` Reference: ${enquiryReference}`,
+        error
+      );
+
+      return {
+        sent: false,
+        reason: error.message || "Email sending failed",
+      };
+    }
+
+
+    // ---------------------------------------------------
+    // Email successfully accepted by Resend
+    // ---------------------------------------------------
+
     console.log(
       `Enquiry acknowledgement email sent successfully.` +
         ` Reference: ${enquiryReference}` +
-        ` Message ID: ${info.messageId}`
+        ` Message ID: ${data?.id || "unknown"}`
     );
 
 
     return {
       sent: true,
-      messageId: info.messageId,
+      messageId: data?.id,
     };
 
   } catch (error) {
@@ -525,7 +525,7 @@ Team Zavion
 
     return {
       sent: false,
-      reason: "Email sending failed",
+      reason: error?.message || "Email sending failed",
     };
   }
 }
