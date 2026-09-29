@@ -24,13 +24,13 @@ const normalizeManifest = (value = {}) => ({
     Object.entries(value.spaces || {}).map(([key, images]) => [
       key,
       normalizeImages(images),
-    ])
+    ]),
   ),
   gallery: Object.fromEntries(
     Object.entries(value.gallery || {}).map(([key, images]) => [
       key,
       normalizeImages(images),
-    ])
+    ]),
   ),
 });
 
@@ -53,15 +53,11 @@ export default function AdminMedia() {
         const [spacesResponse, manifestResponse, libraryResponse] =
           await Promise.all([
             api.get("/spaces"),
-            fetch("/media-manifest.json", { cache: "no-store" }),
+            api.get("/media/manifest"),
             api.get("/media/library"),
           ]);
 
-        if (!manifestResponse.ok) {
-          throw new Error("Could not load the media manifest.");
-        }
-
-        const loadedManifest = await manifestResponse.json();
+        const loadedManifest = manifestResponse.data;
 
         setSpaces(spacesResponse.data?.spaces || []);
         setManifest(normalizeManifest(loadedManifest));
@@ -70,7 +66,7 @@ export default function AdminMedia() {
         setError(
           err.response?.data?.message ||
             err.message ||
-            "Could not load Media Manager."
+            "Could not load Media Manager.",
         );
       } finally {
         setLoading(false);
@@ -97,8 +93,7 @@ export default function AdminMedia() {
 
     return allImages.filter(
       (item, index, all) =>
-        item.url &&
-        all.findIndex((other) => other.url === item.url) === index
+        item.url && all.findIndex((other) => other.url === item.url) === index,
     );
   }, [files, manifest]);
 
@@ -121,9 +116,7 @@ export default function AdminMedia() {
       setNotice(`${uploaded.length} image(s) uploaded successfully.`);
       event.target.value = "";
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Could not upload images."
-      );
+      setError(err.response?.data?.message || "Could not upload images.");
     } finally {
       setUploading(false);
     }
@@ -153,7 +146,7 @@ export default function AdminMedia() {
       [section]: {
         ...current[section],
         [key]: normalizeImages(current[section][key]).filter(
-          (image) => image !== url
+          (image) => image !== url,
         ),
       },
     }));
@@ -171,8 +164,7 @@ export default function AdminMedia() {
       setNotice("Image assignments saved successfully.");
     } catch (err) {
       setError(
-        err.response?.data?.message ||
-          "Could not save image assignments."
+        err.response?.data?.message || "Could not save image assignments.",
       );
     } finally {
       setSaving(false);
@@ -185,7 +177,7 @@ export default function AdminMedia() {
     if (!filename) return;
 
     const confirmed = window.confirm(
-      `Permanently delete "${file.originalName || filename}"? This will also remove it from every Space and Gallery assignment.`
+      `Permanently delete "${file.originalName || filename}"? This will also remove it from every Space and Gallery assignment.`,
     );
 
     if (!confirmed) return;
@@ -196,19 +188,17 @@ export default function AdminMedia() {
       setNotice("");
 
       const response = await api.delete(
-        `/media/upload/${encodeURIComponent(filename)}`
+        `/media/upload/${encodeURIComponent(filename)}`,
       );
 
       setFiles((current) =>
-        current.filter((item) => item.filename !== filename)
+        current.filter((item) => item.filename !== filename),
       );
 
       setManifest(normalizeManifest(response.data?.manifest || manifest));
       setNotice("Image permanently deleted and removed from its assignments.");
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Could not delete this image."
-      );
+      setError(err.response?.data?.message || "Could not delete this image.");
     } finally {
       setDeleting("");
     }
@@ -238,7 +228,8 @@ export default function AdminMedia() {
 
         {assignedImages.length === 0 ? (
           <p className="mt-3 rounded-lg bg-white/5 p-3 text-xs text-white/40">
-            No uploaded images assigned. The existing default image will be used.
+            No uploaded images assigned. The existing default image will be
+            used.
           </p>
         ) : (
           <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -280,14 +271,14 @@ export default function AdminMedia() {
         </h2>
 
         <p className="mt-2 text-sm leading-6 text-white/50">
-          Upload photos from your computer, then assign multiple photos to
-          each Space or Gallery card. Assigned photos can be removed without
-          deleting the original file.
+          Upload photos from your computer, then assign multiple photos to each
+          Space or Gallery card. Assigned photos can be removed without deleting
+          the original file.
         </p>
 
         <p className="mt-2 text-xs text-[#E6C77A]/80">
-          Local development only. Commit uploaded files and
-          media-manifest.json before deploying.
+          Local development only. Commit uploaded files and media-manifest.json
+          before deploying.
         </p>
 
         <label className="mt-5 inline-flex cursor-pointer items-center rounded-full bg-gradient-to-r from-[#C89B3C] to-[#E6C77A] px-5 py-3 text-sm font-semibold text-[#08070A]">
@@ -316,9 +307,7 @@ export default function AdminMedia() {
       </div>
 
       {loading ? (
-        <div className="py-16 text-center text-white/45">
-          Loading media…
-        </div>
+        <div className="py-16 text-center text-white/45">Loading media…</div>
       ) : (
         <>
           <section className="mb-8">
@@ -337,8 +326,7 @@ export default function AdminMedia() {
             ) : (
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
                 {imageOptions.map((item) => {
-                  const filename =
-                    item.filename || item.url?.split("/").pop();
+                  const filename = item.filename || item.url?.split("/").pop();
 
                   return (
                     <div
@@ -377,8 +365,8 @@ export default function AdminMedia() {
               Assign to Spaces
             </h2>
             <p className="mt-1 text-sm text-white/45">
-              Add multiple photos to a Space. The first assigned photo will
-              be used on the public Spaces card.
+              Add multiple photos to a Space. The first assigned photo will be
+              used on the public Spaces card.
             </p>
 
             <div className="mt-5 grid gap-5 md:grid-cols-2">
@@ -391,11 +379,7 @@ export default function AdminMedia() {
                   <p className="mt-1 text-xs text-white/35">
                     {space.catalogId}
                   </p>
-                  {renderAssignments(
-                    "spaces",
-                    space.catalogId,
-                    space.name
-                  )}
+                  {renderAssignments("spaces", space.catalogId, space.name)}
                 </div>
               ))}
             </div>
@@ -406,8 +390,8 @@ export default function AdminMedia() {
               Assign to Gallery
             </h2>
             <p className="mt-1 text-sm text-white/45">
-              Add multiple photos to each Gallery card. Visitors will be able
-              to move through them using slider arrows.
+              Add multiple photos to each Gallery card. Visitors will be able to
+              move through them using slider arrows.
             </p>
 
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
