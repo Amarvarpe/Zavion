@@ -7,7 +7,10 @@ import helmet from "helmet";
 import compression from "compression";
 import rateLimit from "express-rate-limit";
 import { connectDB } from "./config/db.js";
-import { syncSpacesFromCatalog, watchSpacesCatalog } from "./utils/syncSpaces.js";
+import {
+  syncSpacesFromCatalog,
+  watchSpacesCatalog,
+} from "./utils/syncSpaces.js";
 import authRoutes from "./routes/authRoutes.js";
 import enquiryRoutes from "./routes/enquiryRoutes.js";
 import chatbotRoutes from "./routes/chatbotRoutes.js";
@@ -19,6 +22,7 @@ import dashboardRoutes from "./routes/dashboardRoutes.js";
 import reportRoutes from "./routes/reportRoutes.js";
 import availabilityRoutes from "./routes/availabilityRoutes.js";
 import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
+import mediaRoutes from "./routes/mediaRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -27,19 +31,33 @@ const PORT = process.env.PORT || 5000;
 // first hop so req.ip and rate-limiting see the real client IP.
 app.set("trust proxy", 1);
 
+// Configure allowed frontend origins.
 const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
-  .split(/[;,]/).map((origin) => origin.trim()).filter(Boolean);
+  .split(/[;,]/)
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+// Allow Vite's alternate local port during development.
+if (process.env.NODE_ENV !== "production") {
+  allowedOrigins.push("http://localhost:5174");
+}
 
 app.use(helmet());
 app.use(compression());
-app.use(cors({
-  origin(origin, callback) {
-    // Allow non-browser tools (curl, health checks) that send no Origin header.
-    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-    return callback(new Error("Not allowed by CORS"));
-  },
-  credentials: false,
-}));
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      // Allow non-browser tools (curl, health checks) that send no Origin header.
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("Not allowed by CORS"));
+    },
+    credentials: false,
+  })
+);
 
 app.use(express.json({ limit: "1mb" }));
 
@@ -49,7 +67,9 @@ const loginLimiter = rateLimit({
   limit: 20,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { message: "Too many login attempts. Please try again later." },
+  message: {
+    message: "Too many login attempts. Please try again later.",
+  },
 });
 
 // Basic anti-spam protection on the public enquiry form.
@@ -58,7 +78,9 @@ const enquiryLimiter = rateLimit({
   limit: 30,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { message: "Too many enquiries submitted. Please try again later." },
+  message: {
+    message: "Too many enquiries submitted. Please try again later.",
+  },
 });
 
 // The chatbot can call an external AI API per message, so it gets its own,
@@ -68,13 +90,23 @@ const chatbotLimiter = rateLimit({
   limit: 60,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { message: "You're sending messages a bit too fast. Please slow down." },
+  message: {
+    message: "You're sending messages a bit too fast. Please slow down.",
+  },
 });
 
-app.get("/api/health", (req, res) => res.json({ ok: true, service: "zavion-backend" }));
+app.get("/api/health", (req, res) =>
+  res.json({ ok: true, service: "zavion-backend" })
+);
 
 app.use("/api/auth/login", loginLimiter);
-app.use("/api/enquiries", (req, res, next) => (req.method === "POST" ? enquiryLimiter(req, res, next) : next()));
+
+app.use("/api/enquiries", (req, res, next) =>
+  req.method === "POST"
+    ? enquiryLimiter(req, res, next)
+    : next()
+);
+
 app.use("/api/chatbot", chatbotLimiter);
 
 app.use("/api/auth", authRoutes);
@@ -88,6 +120,7 @@ app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/reports", reportRoutes);
 app.use("/api/availability", availabilityRoutes);
 app.use("/api/whatsapp", whatsappRoutes);
+app.use("/api/media", mediaRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
@@ -108,7 +141,9 @@ connectDB()
     // have to restart the server for a catalog edit to show up.
     watchSpacesCatalog();
 
-    app.listen(PORT, () => console.log(`Zavion API running on http://localhost:${PORT}`));
+    app.listen(PORT, () =>
+      console.log(`Zavion API running on http://localhost:${PORT}`)
+    );
   })
   .catch((err) => {
     console.error("Database connection failed:", err.message);

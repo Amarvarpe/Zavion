@@ -3,9 +3,19 @@ import SpaceCard from "../../components/SpaceCard";
 import api from "../../services/api";
 import { useLanguage } from "../../context/LanguageContext";
 
+// Keep the original Gallery images as the permanent Spaces thumbnails.
+const originalSpaceImages = {
+  "professional-office": "/images/office.png",
+  "coaching-classroom": "/images/classroom.png",
+  "podcast-studio": "/images/podcast.png",
+  "meeting-room": "/images/meeting-room.png",
+};
+
 const todayKey = () => {
   const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+    d.getDate()
+  ).padStart(2, "0")}`;
 };
 
 const formatDate = (value) =>
@@ -32,8 +42,21 @@ function Spaces() {
       try {
         setLoading(true);
         setError("");
+
         const response = await api.get("/spaces");
-        if (active) setSpaces(response.data?.spaces || []);
+        const loadedSpaces = response.data?.spaces || [];
+
+        if (active) {
+          setSpaces(
+            loadedSpaces.map((space) => ({
+              ...space,
+              // Always use the original Gallery image for the card thumbnail.
+              // Media Manager uploads are displayed on the Space Details page.
+              image:
+                originalSpaceImages[space.catalogId] || space.image,
+            }))
+          );
+        }
       } catch {
         if (active) setError(t("spaces.errorLoad"));
       } finally {
@@ -42,7 +65,10 @@ function Spaces() {
     };
 
     loadSpaces();
-    return () => { active = false; };
+
+    return () => {
+      active = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -52,14 +78,21 @@ function Spaces() {
     const loadAvailability = async () => {
       try {
         setAvailabilityLoading(true);
-        const response = await api.get(`/availability?date=${encodeURIComponent(date)}`);
+        const response = await api.get(
+          `/availability?date=${encodeURIComponent(date)}`
+        );
         if (!active) return;
 
         const map = {};
         (response.data?.availability || []).forEach((record) => {
-          const id = typeof record.space === "object" ? record.space?._id : record.space;
+          const id =
+            typeof record.space === "object"
+              ? record.space?._id
+              : record.space;
+
           if (id) map[id] = record;
         });
+
         setAvailability(map);
       } catch {
         if (active) setAvailability({});
@@ -69,7 +102,10 @@ function Spaces() {
     };
 
     loadAvailability();
-    return () => { active = false; };
+
+    return () => {
+      active = false;
+    };
   }, [date]);
 
   // These VALUES intentionally match backend/data/spacesCatalog.js — only
@@ -91,14 +127,20 @@ function Spaces() {
     if (!space.available) return t("spaces.unavailable");
 
     const record = availability[space._id];
-    if (!record || record.dayStatus === "open") return t("spaces.availableAllDay");
-    if (record.dayStatus === "closed") return t("spaces.unavailable");
+    if (!record || record.dayStatus === "open") {
+      return t("spaces.availableAllDay");
+    }
+
+    if (record.dayStatus === "closed") {
+      return t("spaces.unavailable");
+    }
 
     const count = (record.slots || []).filter(
       (slot) => slot.status === "available"
     ).length;
 
     if (!count) return t("spaces.noAvailableSlots");
+
     return count === 1
       ? t("spaces.slotAvailable")
       : t("spaces.slotsAvailable", { count });
@@ -117,7 +159,9 @@ function Spaces() {
 
             <h1 className="zavion-section-title">
               {t("spaces.title1")}
-              <span className="block zavion-gold-text">{t("spaces.title2")}</span>
+              <span className="block zavion-gold-text">
+                {t("spaces.title2")}
+              </span>
             </h1>
 
             <p className="zavion-section-description">
@@ -153,7 +197,9 @@ function Spaces() {
                 key={filter.value}
                 type="button"
                 onClick={() => setActiveFilter(filter.value)}
-                className={`zavion-filter ${activeFilter === filter.value ? "active" : ""}`}
+                className={`zavion-filter ${
+                  activeFilter === filter.value ? "active" : ""
+                }`}
               >
                 {filter.label}
               </button>

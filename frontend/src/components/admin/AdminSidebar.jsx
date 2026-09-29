@@ -1,5 +1,5 @@
-import { NavLink } from "react-router-dom";
-import { LayoutDashboard, MessageSquare, CalendarDays, Users, CreditCard, Building2, LogOut, ShieldCheck } from "lucide-react";
+﻿import { NavLink } from "react-router-dom";
+import { LayoutDashboard, MessageSquare, CalendarDays, Users, CreditCard, Building2, Image, LogOut, ShieldCheck } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 
 const links = [
@@ -10,6 +10,7 @@ const links = [
   ["/admin/customers", "Clients", Users],
   ["/admin/payments", "Payments", CreditCard],
   ["/admin/spaces", "Spaces", Building2],
+  ["/admin/media", "Media Manager", Image],
 ];
 
 export default function AdminSidebar() {
@@ -42,3 +43,4 @@ export default function AdminSidebar() {
     </aside>
   );
 }
+

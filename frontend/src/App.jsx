@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect} from "react";
+﻿import { Suspense, lazy, useEffect} from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -17,6 +17,7 @@ import Contact from "./pages/public/Contact";
 const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
 const Dashboard = lazy(() => import("./pages/admin/Dashboard"));
 const AdminSpaces = lazy(() => import("./pages/admin/AdminSpaces"));
+const AdminMedia = lazy(() => import("./pages/admin/AdminMedia"));
 const AdminBookings = lazy(() => import("./pages/admin/AdminBookings"));
 const AdminCustomers = lazy(() => import("./pages/admin/AdminCustomers"));
 const AdminPayments = lazy(() => import("./pages/admin/AdminPayments"));
@@ -24,7 +25,7 @@ const AdminEnquiries = lazy(() => import("./pages/admin/AdminEnquiries"));
 const AdminBookingCalendar = lazy(() => import("./pages/admin/AdminBookingCalendar"));
 
 function AdminFallback() {
-  return <div className="grid min-h-screen place-items-center bg-[#08070C] text-white/40">Loading…</div>;
+  return <div className="grid min-h-screen place-items-center bg-[#08070C] text-white/40">Loadingâ€¦</div>;
 }
 
 function AppRoutes() {
@@ -70,6 +71,7 @@ function AppRoutes() {
       <Route element={<ProtectedRoute/>}>
         <Route path="/admin" element={<Suspense fallback={<AdminFallback/>}><Dashboard/></Suspense>}/>
         <Route path="/admin/spaces" element={<Suspense fallback={<AdminFallback/>}><AdminSpaces/></Suspense>}/>
+        <Route path="/admin/media" element={<Suspense fallback={<AdminFallback/>}><AdminMedia/></Suspense>}/>
         <Route path="/admin/bookings" element={<Suspense fallback={<AdminFallback/>}><AdminBookings/></Suspense>}/>
         <Route path="/admin/calendar" element={<Suspense fallback={<AdminFallback/>}><AdminBookingCalendar/></Suspense>}/>
         <Route path="/admin/customers" element={<Suspense fallback={<AdminFallback/>}><AdminCustomers/></Suspense>}/>
@@ -85,3 +87,6 @@ function AppRoutes() {
 export default function App() {
   return <AuthProvider><AppRoutes/></AuthProvider>;
 }
+
+
+

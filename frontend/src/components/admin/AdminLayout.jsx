@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { X } from "lucide-react";
 import AdminSidebar from "./AdminSidebar";
@@ -6,6 +6,7 @@ import AdminHeader from "./AdminHeader";
 
 const mobileLinks = [
   ["/admin", "Dashboard"], ["/admin/enquiries", "Enquiries"], ["/admin/bookings", "Bookings"], ["/admin/calendar", "Booking Calendar"],
+  ["/admin/media", "Media Manager"],
   ["/admin/customers", "Clients"], ["/admin/payments", "Payments"], ["/admin/spaces", "Spaces"],
 ];
 
@@ -30,3 +31,5 @@ export default function AdminLayout({ title, children }) {
     </div>
   );
 }
+
+
