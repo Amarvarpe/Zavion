@@ -1,0 +1,59 @@
+warning: in the working copy of 'frontend/index.html', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/frontend/index.html b/frontend/index.html[m
+[1mindex 322ae7d..e8a0689 100644[m
+[1m--- a/frontend/index.html[m
+[1m+++ b/frontend/index.html[m
+[36m@@ -25,8 +25,8 @@[m
+     <meta name="author" content="Zavion" />[m
+     <meta name="robots" content="index, follow" />[m
+ [m
+[31m-    <!-- Canonical -->[m
+[31m-    <link rel="canonical" href="https://zavion.in/" />[m
+[32m+[m[32m    <!-- Canonical[m[41m [m
+[32m+[m[32m    <link rel="canonical" href="https://zavion.in/" />-->[m
+ [m
+     <!-- Open Graph -->[m
+     <meta property="og:type" content="website" />[m
+[1mdiff --git a/frontend/src/App.jsx b/frontend/src/App.jsx[m
+[1mindex 581338a..9e1adcf 100644[m
+[1m--- a/frontend/src/App.jsx[m
+[1m+++ b/frontend/src/App.jsx[m
+[36m@@ -1,4 +1,4 @@[m
+[31m-import { Suspense, lazy } from "react";[m
+[32m+[m[32mimport { Suspense, lazy, useEffect} from "react";[m
+ import { Routes, Route, useLocation } from "react-router-dom";[m
+ import Navbar from "./components/Navbar";[m
+ import Footer from "./components/Footer";[m
+[36m@@ -31,6 +31,32 @@[m [mfunction AppRoutes() {[m
+   const location = useLocation();[m
+   const isAdmin = location.pathname.startsWith("/admin");[m
+ [m
+[32m+[m[32m  useEffect(() => {[m
+[32m+[m[32m    const existingCanonical = document.querySelector([m
+[32m+[m[32m      'link[rel="canonical"]'[m
+[32m+[m[32m    );[m
+[32m+[m
+[32m+[m[32m    // Admin pages should not have a public canonical URL.[m
+[32m+[m[32m    if (isAdmin) {[m
+[32m+[m[32m      if (existingCanonical) {[m
+[32m+[m[32m        existingCanonical.remove();[m
+[32m+[m[32m      }[m
+[32m+[m[32m      return;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    const canonicalUrl = `https://zavion.in${location.pathname}`;[m
+[32m+[m
+[32m+[m[32m    const canonical =[m
+[32m+[m[32m      existingCanonical || document.createElement("link");[m
+[32m+[m
+[32m+[m[32m    canonical.setAttribute("rel", "canonical");[m
+[32m+[m[32m    canonical.setAttribute("href", canonicalUrl);[m
+[32m+[m
+[32m+[m[32m    if (!existingCanonical) {[m
+[32m+[m[32m      document.head.appendChild(canonical);[m
+[32m+[m[32m    }[m
+[32m+[m[32m  }, [location.pathname, isAdmin]);[m
+[32m+[m
+   return <div className="min-h-screen bg-[#08070C] text-[#FAF8F3]">[m
+     {!isAdmin && <Navbar />}[m
+     <Routes>[m
