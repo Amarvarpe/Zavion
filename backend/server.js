@@ -23,6 +23,7 @@ import reportRoutes from "./routes/reportRoutes.js";
 import availabilityRoutes from "./routes/availabilityRoutes.js";
 import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 import mediaRoutes from "./routes/mediaRoutes.js";
+import agamanRoutes from "./routes/agamanRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -121,6 +122,7 @@ app.use("/api/reports", reportRoutes);
 app.use("/api/availability", availabilityRoutes);
 app.use("/api/whatsapp", whatsappRoutes);
 app.use("/api/media", mediaRoutes);
+app.use("/api/agaman", agamanRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

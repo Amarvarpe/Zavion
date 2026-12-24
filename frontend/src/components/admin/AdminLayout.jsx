@@ -5,6 +5,7 @@ import AdminSidebar from "./AdminSidebar";
 import AdminHeader from "./AdminHeader";
 
 const mobileLinks = [
+  ["/admin/agaman", "Agaman AI Leads"],
   ["/admin", "Dashboard"], ["/admin/enquiries", "Enquiries"], ["/admin/bookings", "Bookings"], ["/admin/calendar", "Booking Calendar"],
   ["/admin/media", "Media Manager"],
   ["/admin/customers", "Clients"], ["/admin/payments", "Payments"], ["/admin/spaces", "Spaces"],

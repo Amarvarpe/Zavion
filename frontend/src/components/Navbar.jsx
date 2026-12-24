@@ -13,6 +13,7 @@ function Navbar() {
     { name: t("nav.spaces"), path: "/spaces" },
     { name: t("nav.about"), path: "/about" },
     { name: t("nav.gallery"), path: "/gallery" },
+    { name: "Agaman AI", path: "/agaman" },
   ];
 
   return (

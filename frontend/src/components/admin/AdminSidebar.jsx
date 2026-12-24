@@ -5,6 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 const links = [
   ["/admin", "Dashboard", LayoutDashboard],
   ["/admin/enquiries", "Enquiries", MessageSquare],
+  ["/admin/agaman", "Agaman AI Leads", ShieldCheck],
   ["/admin/bookings", "Bookings", CalendarDays],
   ["/admin/calendar", "Booking Calendar", CalendarDays],
   ["/admin/customers", "Clients", Users],
