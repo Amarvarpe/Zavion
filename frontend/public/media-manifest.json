@@ -1,6 +1,17 @@
 {
   "spaces": {
-    "professional-office": []
+    "professional-office": [
+      "/uploads/1798124778837-5f7ced98-f442-4f3e-bd0b-4778ebf4d22d.png"
+    ],
+    "coaching-classroom": [
+      "/uploads/1798124778837-77bd8a97-fffc-4c60-974b-003bff5c58b1.png"
+    ],
+    "meeting-room": [
+      "/uploads/1798124829001-0a10a234-b8ba-414a-81a7-d2fad4489a4c.png"
+    ],
+    "podcast-studio": [
+      "/uploads/1798124778837-5a2f33e3-410b-4ff0-b0b4-ce7dd3c4e1c1.png"
+    ]
   },
   "gallery": {
     "office": []
